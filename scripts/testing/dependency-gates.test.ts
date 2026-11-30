@@ -112,9 +112,9 @@ describe('dependency security gate contract', () => {
   })
 
   it('keeps legacy OpenTelemetry packages within their supported API peer range', () => {
-    expect(packageManifest.dependencies['@opentelemetry/api']).toBe('1.9.0')
-    expect(packageManifest.resolutions['**/@opentelemetry/api']).toBe('1.9.0')
-    expect(packageManifest.overrides['@opentelemetry/api']).toBe('1.9.0')
+    expect(packageManifest.dependencies['@opentelemetry/api']).toBe('1.9.1')
+    expect(packageManifest.resolutions['**/@opentelemetry/api']).toBe('1.9.1')
+    expect(packageManifest.overrides['@opentelemetry/api']).toBe('1.9.1')
     expect(packageManifest.dependencies['@opentelemetry/core']).toBe('1.30.1')
     expect(packageManifest.resolutions['**/@opentelemetry/propagator-jaeger']).toBe('2.12.0')
     expect(packageManifest.overrides['@opentelemetry/propagator-jaeger']).toBe('2.12.0')
@@ -155,7 +155,7 @@ describe('dependency security gate contract', () => {
 
     expect(packageLockfile.packages[''].dependencies?.['@opentelemetry/api']).toBe(apiVersion)
     expect(packageLockfile.packages['node_modules/@opentelemetry/api'].version).toBe(apiVersion)
-    expect(/"@opentelemetry\/api@[^\n]+:\n {2}version "1\.9\.0"/.test(yarnLockfile)).toBe(true)
+    expect(/"@opentelemetry\/api@[^\n]+:\n {2}version "1\.9\.1"/.test(yarnLockfile)).toBe(true)
   })
 
   it('declares the OpenTelemetry SDK peer imported by the legacy telemetry package', () => {
