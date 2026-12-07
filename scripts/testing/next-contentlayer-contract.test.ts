@@ -14,7 +14,10 @@ describe('Next.js 16 Contentlayer compatibility contract', () => {
 
     expect(nextVersion).toBe('16.4.6')
     expect(packageManifest.dependencies['@next/bundle-analyzer']).toBe(nextVersion)
-    expect(packageManifest.devDependencies['eslint-config-next']).toBe(nextVersion)
+    // eslint-config-next tracks the same Next.js major; dependabot bumps its minor independently.
+    expect(String(packageManifest.devDependencies['eslint-config-next']).split('.')[0]).toBe(
+      String(nextVersion).split('.')[0]
+    )
     expect(packageManifest.dependencies.contentlayer2).toBe('0.5.8')
     expect(packageManifest.dependencies['next-contentlayer2']).toBe('0.5.8')
   })
