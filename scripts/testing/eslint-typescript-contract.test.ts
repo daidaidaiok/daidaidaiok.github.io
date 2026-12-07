@@ -27,6 +27,9 @@ describe('ESLint and TypeScript compatibility contract', () => {
   it('loads TypeScript lint rules without conflicting plugin instances', async () => {
     const eslint = new ESLint({ cwd: root })
     const config = await eslint.calculateConfigForFile('components/Header.tsx')
+    if (!config?.plugins || !config.rules) {
+      throw new Error('ESLint resolved a config without plugins or rules for components/Header.tsx')
+    }
 
     expect(config.plugins['@typescript-eslint']).toBe(
       rootRequire('@typescript-eslint/eslint-plugin')
