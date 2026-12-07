@@ -12,7 +12,7 @@ describe('Next.js 16 Contentlayer compatibility contract', () => {
   it('aligns the Next.js package group while retaining the legacy React/Contentlayer peer set', () => {
     const nextVersion = packageManifest.dependencies.next
 
-    expect(nextVersion).toBe('16.4.6')
+    expect(nextVersion).toBe('16.5.0')
     expect(packageManifest.dependencies['@next/bundle-analyzer']).toBe(nextVersion)
     // eslint-config-next tracks the same Next.js major; dependabot bumps its minor independently.
     expect(String(packageManifest.devDependencies['eslint-config-next']).split('.')[0]).toBe(
