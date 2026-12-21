@@ -5,6 +5,7 @@ import { satisfies } from 'semver'
 import { describe, expect, it } from 'vitest'
 
 const root = process.cwd()
+const fromRoot = createRequire(resolve(root, 'package.json'))
 const dependencyReview = readFileSync(
   resolve(root, '.github/workflows/dependency-review.yml'),
   'utf8'
@@ -25,6 +26,26 @@ const packageLockfile = JSON.parse(readFileSync(resolve(root, 'package-lock.json
 const yarnLockfile = readFileSync(resolve(root, 'yarn.lock'), 'utf8')
 
 describe('dependency security gate contract', () => {
+  it('keeps the PostCSS version used by build tools aligned with the npm lockfile', () => {
+    const version = packageLockfile.packages['node_modules/postcss'].version
+    expect(fromRoot('postcss/package.json').version).toBe(version)
+    for (const consumer of ['next', 'vite', '@tailwindcss/postcss']) {
+      const fromConsumer = createRequire(fromRoot.resolve(consumer))
+      expect(fromConsumer('postcss/package.json').version, consumer).toBe(version)
+    }
+  })
+
+  it('locks a compatible picomatch for tinyglobby in npm', () => {
+    const { packages } = packageLockfile
+    const range = packages['node_modules/tinyglobby'].dependencies?.picomatch
+    const actual = (
+      packages['node_modules/tinyglobby/node_modules/picomatch'] ??
+      packages['node_modules/picomatch']
+    ).version
+
+    expect(Boolean(actual && range && satisfies(actual, range)), `${actual} vs ${range}`).toBe(true)
+  })
+
   it('locks a compatible brace-expansion for each npm minimatch instance', () => {
     const { packages } = packageLockfile
     const instances = Object.entries(packages).filter(([name]) => name.endsWith('/minimatch'))
@@ -51,7 +72,6 @@ describe('dependency security gate contract', () => {
   })
 
   it('expands brace globs in both installed ESLint dependency paths', () => {
-    const fromRoot = createRequire(resolve(root, 'package.json'))
     const fromNext = createRequire(fromRoot.resolve('eslint-config-next'))
     const fromTypescriptEslint = createRequire(fromNext.resolve('typescript-eslint'))
     const fromParser = createRequire(fromTypescriptEslint.resolve('@typescript-eslint/parser'))
