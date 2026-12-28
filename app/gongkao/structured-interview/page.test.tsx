@@ -1,7 +1,17 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import type { CoreStructuredInterview } from '@/lib/structuredInterviews'
+import StructuredInterviewIndexPage from './page'
 import StructuredInterviewList from './StructuredInterviewList'
+
+describe('StructuredInterviewIndexPage', () => {
+  it('renders empty state through the page entry when no interviews are generated', () => {
+    render(<StructuredInterviewIndexPage />)
+
+    expect(screen.getByRole('heading', { level: 2, name: '暂无练习题' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '浏览文章列表' })).toHaveAttribute('href', '/blog')
+  })
+})
 
 describe('StructuredInterviewList', () => {
   it('shows empty state guidance and next-step links when no interviews exist', () => {

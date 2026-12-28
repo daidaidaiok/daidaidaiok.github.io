@@ -4,6 +4,19 @@ import { defineConfig } from 'vitest/config'
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
 
 export default defineConfig({
+  plugins: [
+    {
+      name: 'contentlayer-generated-fallback',
+      resolveId(id) {
+        if (id === 'contentlayer/generated') return '\0contentlayer/generated'
+      },
+      load(id) {
+        if (id === '\0contentlayer/generated') {
+          return 'export const allBlogs = []; export const allAuthors = []; export const allStructuredInterviews = []'
+        }
+      },
+    },
+  ],
   resolve: {
     alias: {
       '@': rootDir,
