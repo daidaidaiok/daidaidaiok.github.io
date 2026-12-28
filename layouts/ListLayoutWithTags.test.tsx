@@ -1,8 +1,16 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ListLayoutWithTags from './ListLayoutWithTags'
 
-vi.mock('next/navigation', () => ({ usePathname: () => '/blog/' }))
+const mockUsePathname = vi.hoisted(() => vi.fn(() => '/blog/'))
+
+vi.mock('next/navigation', () => ({ usePathname: mockUsePathname }))
+vi.mock('app/tag-data.json', () => ({
+  default: {
+    react: 3,
+    nextjs: 1,
+  },
+}))
 
 const posts = [
   {
@@ -16,7 +24,11 @@ const posts = [
   },
 ] as never[]
 
-describe('blog list contrast', () => {
+describe('ListLayoutWithTags', () => {
+  beforeEach(() => {
+    mockUsePathname.mockReturnValue('/blog/')
+  })
+
   it('uses accessible colors for the section label and post date', () => {
     render(<ListLayoutWithTags posts={posts} title="博客" />)
 
@@ -25,5 +37,35 @@ describe('blog list contrast', () => {
       'dark:text-primary-400'
     )
     expect(screen.getByText('March 21, 2026').closest('dd')).toHaveClass('text-gray-600')
+  })
+
+  it('keeps an accessible h1 and avoids h1 to h3 skips on blog pages', () => {
+    render(<ListLayoutWithTags posts={posts} title="全部文章" />)
+
+    const h1s = screen.getAllByRole('heading', { level: 1 })
+    expect(h1s).toHaveLength(1)
+    expect(h1s[0]).toHaveTextContent('全部文章')
+    expect(h1s[0]).toHaveClass('sm:sr-only')
+    expect(h1s[0]).not.toHaveClass('sm:hidden')
+
+    expect(screen.getByRole('heading', { level: 2, name: '全部文章' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: 'Example post' })).toBeInTheDocument()
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0)
+  })
+
+  it('renders the active tag with aria-current instead of a heading on tag pages', () => {
+    mockUsePathname.mockReturnValue('/tags/react')
+    render(<ListLayoutWithTags posts={posts} title="React" />)
+
+    const h1s = screen.getAllByRole('heading', { level: 1 })
+    expect(h1s).toHaveLength(1)
+    expect(h1s[0]).toHaveTextContent('React')
+    expect(h1s[0]).toHaveClass('sm:sr-only')
+    expect(h1s[0]).not.toHaveClass('sm:hidden')
+
+    const activeTag = screen.getByText('react (3)')
+    expect(activeTag).toHaveAttribute('aria-current', 'page')
+    expect(activeTag.tagName).not.toMatch(/^H[1-6]$/)
+    expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0)
   })
 })

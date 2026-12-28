@@ -138,9 +138,6 @@
       "postcss": "$postcss",
       "sharp": "0.35.5"
     },
-    "next@16.4.4": {
-      "postcss": "8.5.35"
-    },
     "minimatch@^3.0.3": {
       "brace-expansion": "1.1.21"
     },
@@ -171,8 +168,7 @@
       "js-yaml": "3.15.2"
     },
     "pliny@0.4.1": {
-      "js-yaml": "4.3.2",
-      "probe-image-size": "7.5.0"
+      "js-yaml": "4.3.2"
     },
     "probe-image-size": "7.5.0",
     "domutils": "4.1.0",

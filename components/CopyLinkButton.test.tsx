@@ -6,6 +6,7 @@ let clipboardDescriptor: PropertyDescriptor | undefined
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.restoreAllMocks()
   if (clipboardDescriptor) Object.defineProperty(navigator, 'clipboard', clipboardDescriptor)
   else Reflect.deleteProperty(navigator, 'clipboard')
   clipboardDescriptor = undefined
@@ -40,7 +41,51 @@ describe('CopyLinkButton', () => {
     expect(copiedButton).toHaveTextContent('已复制')
     expect(copiedButton).not.toHaveTextContent('✓')
     expect(copiedButton.querySelector('svg')).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 
     act(() => vi.runOnlyPendingTimers())
+  })
+
+  it('shows an accessible error alert with a manual copy input when clipboard write fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const writeText = vi.fn().mockRejectedValue(new Error('Permission denied'))
+    clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+
+    render(<CopyLinkButton url="https://example.com/bookshelf" />)
+    fireEvent.click(screen.getByRole('button', { name: '复制链接' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('复制失败，请手动复制链接')
+    const input = screen.getByLabelText('手动复制链接')
+    expect(input).toHaveValue('https://example.com/bookshelf')
+    expect(input).toHaveAttribute('readonly')
+  })
+
+  it('shows the manual copy fallback when navigator.clipboard is unavailable and clears it on retry success', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: undefined,
+    })
+
+    render(<CopyLinkButton url="https://example.com/bookshelf" />)
+    fireEvent.click(screen.getByRole('button', { name: '复制链接' }))
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    fireEvent.click(screen.getByRole('button', { name: '复制链接' }))
+
+    expect(await screen.findByRole('button', { name: /已复制/ })).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
