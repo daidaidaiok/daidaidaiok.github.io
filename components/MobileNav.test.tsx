@@ -1,6 +1,16 @@
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import MobileNav from './MobileNav'
+
+let mockPathname: string | null = '/'
+
+vi.mock('next/navigation', () => ({
+  usePathname: () => mockPathname,
+}))
+
+beforeEach(() => {
+  mockPathname = '/'
+})
 
 async function openMobileNav() {
   render(<MobileNav />)
@@ -23,5 +33,59 @@ describe('MobileNav keyboard focus styles', () => {
 
     expect(topLevelLink).not.toHaveClass('outline-0')
     expect(submenuLink).not.toHaveClass('outline-0')
+  })
+
+  it('marks collapsed submenus inert and invisible so Tab skips hidden links until expanded', async () => {
+    await openMobileNav()
+
+    const kaoyanButton = screen.getByRole('button', { name: /考研/ })
+    const submenu = document.getElementById('mobile-submenu-考研')
+
+    expect(submenu).not.toBeNull()
+    expect(submenu).toHaveAttribute('inert')
+    expect(submenu).toHaveClass('invisible')
+
+    fireEvent.click(kaoyanButton)
+
+    expect(submenu).not.toHaveAttribute('inert')
+    expect(submenu).toHaveClass('visible')
+    expect(screen.getByRole('link', { name: /混凝土结构设计原理/ })).toBeInTheDocument()
+  })
+
+  it('disables motion transitions when prefers-reduced-motion is enabled', async () => {
+    await openMobileNav()
+
+    const kaoyanButton = screen.getByRole('button', { name: /考研/ })
+    const chevron = kaoyanButton.querySelector('svg')
+    const submenu = document.getElementById('mobile-submenu-考研')
+
+    expect(chevron).toHaveClass('motion-reduce:transition-none')
+    expect(submenu).toHaveClass('motion-reduce:transition-none')
+    expect(kaoyanButton.closest('[role="dialog"] > div:last-child')).toBeDefined()
+  })
+
+  it('marks exact active links with aria-current="page" and highlights sections on subpages', async () => {
+    mockPathname = '/kaoyan/soil-mechanics/'
+    await openMobileNav()
+
+    const kaoyanButton = screen.getByRole('button', { name: /考研/ })
+    expect(kaoyanButton).toHaveAttribute('data-active-section', 'true')
+    expect(kaoyanButton).not.toHaveAttribute('aria-current')
+
+    fireEvent.click(kaoyanButton)
+
+    const soilLink = screen.getByRole('link', { name: /土力学/ })
+    const concreteLink = screen.getByRole('link', { name: /混凝土结构设计原理/ })
+    expect(soilLink).toHaveAttribute('aria-current', 'page')
+    expect(concreteLink).not.toHaveAttribute('aria-current')
+  })
+
+  it('highlights top-level link section without aria-current="page" on subpages', async () => {
+    mockPathname = '/blog/hello-world'
+    await openMobileNav()
+
+    const blogLink = screen.getByRole('link', { name: '博客' })
+    expect(blogLink).not.toHaveAttribute('aria-current')
+    expect(blogLink).toHaveAttribute('data-active-section', 'true')
   })
 })
