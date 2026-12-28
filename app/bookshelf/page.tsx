@@ -45,7 +45,7 @@ export default function Bookshelf() {
                   </p>
                 )}
               </div>
-              <div className="mt-4 flex items-center gap-4">
+              <div className="mt-4 flex flex-wrap items-start gap-x-4 gap-y-2">
                 <Link
                   href={book.href}
                   className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400 text-sm leading-6 font-medium"

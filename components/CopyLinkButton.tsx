@@ -28,7 +28,7 @@ export default function CopyLinkButton({ url }: CopyLinkButtonProps) {
   }
 
   return (
-    <div className="inline-flex flex-col items-start gap-2">
+    <div className="inline-flex max-w-full flex-col items-start gap-2">
       <button
         onClick={handleCopy}
         className="cursor-pointer text-sm leading-6 font-medium text-gray-500 transition hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
@@ -56,7 +56,7 @@ export default function CopyLinkButton({ url }: CopyLinkButtonProps) {
       {copyError ? (
         <div
           role="alert"
-          className="flex flex-col gap-1 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200"
+          className="flex w-full max-w-full min-w-0 flex-col gap-1 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200"
         >
           <span>复制失败，请手动复制链接：</span>
           <input
@@ -65,7 +65,7 @@ export default function CopyLinkButton({ url }: CopyLinkButtonProps) {
             aria-label="手动复制链接"
             value={url}
             onFocus={(event) => event.currentTarget.select()}
-            className="w-full min-w-52 rounded border border-amber-300 bg-white px-2 py-1 text-xs text-gray-900 dark:border-amber-800 dark:bg-gray-900 dark:text-gray-100"
+            className="w-full min-w-0 rounded border border-amber-300 bg-white px-2 py-1 text-xs text-gray-900 dark:border-amber-800 dark:bg-gray-900 dark:text-gray-100"
           />
         </div>
       ) : null}
