@@ -19,10 +19,12 @@ export default function FullscreenReader({
 }: FullscreenReaderProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [isFullscreen, setIsFullscreen] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(document.fullscreenElement === containerRef.current)
+      setError(null)
     }
 
     document.addEventListener('fullscreenchange', handleFullscreenChange)
@@ -34,14 +36,32 @@ export default function FullscreenReader({
       return
     }
 
+    setError(null)
+    const isExiting = document.fullscreenElement === containerRef.current
+
+    if (isExiting && typeof document.exitFullscreen !== 'function') {
+      setError('当前浏览器不支持退出全屏，请按 Esc 键或继续在页面内浏览。')
+      return
+    }
+
+    if (!isExiting && typeof containerRef.current.requestFullscreen !== 'function') {
+      setError('当前浏览器不支持全屏阅读，请继续在页面内浏览。')
+      return
+    }
+
     try {
-      if (document.fullscreenElement === containerRef.current) {
+      if (isExiting) {
         await document.exitFullscreen()
       } else {
         await containerRef.current.requestFullscreen()
       }
-    } catch (error) {
-      console.error('Failed to toggle fullscreen reader:', error)
+    } catch (err) {
+      console.error('Failed to toggle fullscreen reader:', err)
+      setError(
+        isExiting
+          ? '退出全屏失败，请按 Esc 键或重试。'
+          : '无法进入全屏模式，请稍后重试或继续在页面内浏览。'
+      )
     }
   }
 
@@ -75,6 +95,14 @@ export default function FullscreenReader({
           </button>
         </div>
       </div>
+      {error ? (
+        <div
+          role="alert"
+          className="border-b border-amber-200 bg-amber-50 px-5 py-2.5 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200"
+        >
+          {error}
+        </div>
+      ) : null}
       <div
         className={
           mode === 'embed'
