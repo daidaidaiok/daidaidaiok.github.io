@@ -2,6 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from '@/components/Link'
+import siteMetadata from '@/data/siteMetadata'
 
 /** 每个文件只存相对仓库根的未编码路径，下载链接运行时拼接 */
 interface TextbookFile {
@@ -153,11 +154,31 @@ function fileName(p: string): string {
   return p.split('/').pop() || p
 }
 
-function formatSize(bytes: number): string {
+const SIZE_LOCALE = siteMetadata.language === 'zh-cn' ? 'zh-CN' : siteMetadata.language || 'zh-CN'
+
+function formatLocalizedNumber(value: number, fractionDigits: number): string {
+  return new Intl.NumberFormat(SIZE_LOCALE, {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(value)
+}
+
+function formatSize(
+  bytes: number,
+  options?: { unit?: 'KB' | 'MB' | 'GB'; fractionDigits?: number }
+): string {
   if (!bytes) return '未知大小'
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
-  return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`
+  if (options?.unit === 'GB') {
+    const digits = options.fractionDigits ?? 2
+    return `${formatLocalizedNumber(bytes / 1024 / 1024 / 1024, digits)} GB`
+  }
+  if (bytes < 1024 * 1024) {
+    return `${formatLocalizedNumber(bytes / 1024, options?.fractionDigits ?? 0)} KB`
+  }
+  if (bytes < 1024 * 1024 * 1024) {
+    return `${formatLocalizedNumber(bytes / 1024 / 1024, options?.fractionDigits ?? 1)} MB`
+  }
+  return `${formatLocalizedNumber(bytes / 1024 / 1024 / 1024, options?.fractionDigits ?? 2)} GB`
 }
 
 function formatDate(iso: string): string {
@@ -671,7 +692,7 @@ export default function TextbooksExplorer({ basePath = '' }: { basePath?: string
                   总大小
                 </div>
                 <div className="mt-1 text-lg font-extrabold text-gray-900 dark:text-gray-100">
-                  {data ? `${(data.totalSizeBytes / 1024 / 1024 / 1024).toFixed(1)} GB` : '—'}
+                  {data ? formatSize(data.totalSizeBytes, { unit: 'GB', fractionDigits: 1 }) : '—'}
                 </div>
               </div>
               <div className="ios-radius bg-neo-item-light dark:bg-neo-item-dark px-4 py-3">
