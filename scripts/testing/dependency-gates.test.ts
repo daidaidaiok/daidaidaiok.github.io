@@ -35,6 +35,15 @@ describe('dependency security gate contract', () => {
     }
   })
 
+  it('does not retain stale version-pinned next overrides', () => {
+    const nextVersion = packageManifest.dependencies.next
+    const staleNextOverrides = Object.keys(packageManifest.overrides).filter(
+      (key) => key.startsWith('next@') && key !== `next@${nextVersion}`
+    )
+
+    expect(staleNextOverrides).toEqual([])
+  })
+
   it('locks a compatible picomatch for tinyglobby in npm', () => {
     const { packages } = packageLockfile
     const range = packages['node_modules/tinyglobby'].dependencies?.picomatch
