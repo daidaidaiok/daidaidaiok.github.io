@@ -138,9 +138,6 @@
       "postcss": "$postcss",
       "sharp": "0.35.5"
     },
-    "next@16.4.4": {
-      "postcss": "8.5.35"
-    },
     "minimatch@^3.0.3": {
       "brace-expansion": "1.1.21"
     },
