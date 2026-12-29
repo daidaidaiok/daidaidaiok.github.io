@@ -88,4 +88,10 @@ describe('MobileNav keyboard focus styles', () => {
     expect(blogLink).not.toHaveAttribute('aria-current')
     expect(blogLink).toHaveAttribute('data-active-section', 'true')
   })
+
+  it('exposes an accessible name on the mobile navigation dialog', async () => {
+    await openMobileNav()
+
+    expect(screen.getByRole('dialog', { name: '站点导航' })).toBeInTheDocument()
+  })
 })

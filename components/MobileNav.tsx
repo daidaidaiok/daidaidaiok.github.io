@@ -82,7 +82,7 @@ const MobileNav = () => {
       </button>
       {mounted && (
         <Transition appear show={navShow} as={Fragment} unmount={false}>
-          <Dialog as="div" onClose={closeNav} unmount={false}>
+          <Dialog as="div" onClose={closeNav} unmount={false} aria-label="站点导航">
             <TransitionChild
               as={Fragment}
               enter="ease-out duration-300 motion-reduce:transition-none motion-reduce:duration-0"
