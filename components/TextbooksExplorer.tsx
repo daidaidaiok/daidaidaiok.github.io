@@ -156,29 +156,32 @@ function fileName(p: string): string {
 
 const SIZE_LOCALE = siteMetadata.language === 'zh-cn' ? 'zh-CN' : siteMetadata.language || 'zh-CN'
 
-function formatLocalizedNumber(value: number, fractionDigits: number): string {
-  return new Intl.NumberFormat(SIZE_LOCALE, {
-    minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
-  }).format(value)
+const SIZE_FORMATTERS = {
+  0: new Intl.NumberFormat(SIZE_LOCALE, { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
+  1: new Intl.NumberFormat(SIZE_LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+  2: new Intl.NumberFormat(SIZE_LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+} as const
+
+type SizeFractionDigits = keyof typeof SIZE_FORMATTERS
+
+function formatLocalizedNumber(value: number, fractionDigits: SizeFractionDigits): string {
+  return SIZE_FORMATTERS[fractionDigits].format(value)
 }
 
-function formatSize(
-  bytes: number,
-  options?: { unit?: 'KB' | 'MB' | 'GB'; fractionDigits?: number }
-): string {
+function formatSize(bytes: number): string {
   if (!bytes) return '未知大小'
-  if (options?.unit === 'GB') {
-    const digits = options.fractionDigits ?? 2
-    return `${formatLocalizedNumber(bytes / 1024 / 1024 / 1024, digits)} GB`
-  }
   if (bytes < 1024 * 1024) {
-    return `${formatLocalizedNumber(bytes / 1024, options?.fractionDigits ?? 0)} KB`
+    return `${formatLocalizedNumber(bytes / 1024, 0)} KB`
   }
   if (bytes < 1024 * 1024 * 1024) {
-    return `${formatLocalizedNumber(bytes / 1024 / 1024, options?.fractionDigits ?? 1)} MB`
+    return `${formatLocalizedNumber(bytes / 1024 / 1024, 1)} MB`
   }
-  return `${formatLocalizedNumber(bytes / 1024 / 1024 / 1024, options?.fractionDigits ?? 2)} GB`
+  return `${formatLocalizedNumber(bytes / 1024 / 1024 / 1024, 2)} GB`
+}
+
+function formatTotalSizeGb(bytes: number): string {
+  if (!bytes) return '未知大小'
+  return `${formatLocalizedNumber(bytes / 1024 / 1024 / 1024, 1)} GB`
 }
 
 function formatDate(iso: string): string {
@@ -692,7 +695,7 @@ export default function TextbooksExplorer({ basePath = '' }: { basePath?: string
                   总大小
                 </div>
                 <div className="mt-1 text-lg font-extrabold text-gray-900 dark:text-gray-100">
-                  {data ? formatSize(data.totalSizeBytes, { unit: 'GB', fractionDigits: 1 }) : '—'}
+                  {data ? formatTotalSizeGb(data.totalSizeBytes) : '—'}
                 </div>
               </div>
               <div className="ios-radius bg-neo-item-light dark:bg-neo-item-dark px-4 py-3">

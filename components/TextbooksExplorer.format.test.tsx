@@ -62,4 +62,38 @@ describe('TextbooksExplorer localized size formatting', () => {
     const smallDialog = screen.getByRole('dialog', { name: '《轻薄教材》下载信息' })
     expect(within(smallDialog).getByText('512 KB')).toBeInTheDocument()
   })
+
+  it('reuses Intl.NumberFormat instances instead of constructing one per textbook card', async () => {
+    const manyBooks = Array.from({ length: 12 }, (_, index) => ({
+      id: `book-${index}`,
+      title: `测试教材 ${index + 1}`,
+      stage: '小学',
+      subject: '语文',
+      files: [{ p: `book-${index}.pdf`, size: (index + 1) * 2 * 1024 * 1024 }],
+      totalSize: (index + 1) * 2 * 1024 * 1024,
+      split: false,
+    }))
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          ...textbookData,
+          totalBooks: manyBooks.length,
+          totalFiles: manyBooks.length,
+          books: manyBooks,
+        }),
+      })
+    )
+
+    const numberFormatSpy = vi.spyOn(Intl, 'NumberFormat')
+    try {
+      render(<TextbooksExplorer />)
+      expect(await screen.findByText('测试教材 12')).toBeInTheDocument()
+      expect(numberFormatSpy.mock.calls.length).toBeLessThanOrEqual(3)
+    } finally {
+      numberFormatSpy.mockRestore()
+    }
+  })
 })
