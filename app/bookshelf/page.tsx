@@ -26,7 +26,7 @@ export default function Bookshelf() {
               <Image
                 alt={book.title}
                 src={book.cover}
-                className="h-52 object-contain drop-shadow-md transition-transform duration-300 hover:scale-105"
+                className="h-52 object-contain drop-shadow-md motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-105"
                 width={160}
                 height={220}
               />

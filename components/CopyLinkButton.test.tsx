@@ -88,4 +88,57 @@ describe('CopyLinkButton', () => {
     expect(await screen.findByRole('button', { name: /已复制/ })).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
+
+  it('keeps copied feedback for 2 seconds from the most recent success on repeated clicks', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    vi.useFakeTimers()
+
+    render(<CopyLinkButton url="https://example.com/bookshelf" />)
+    const button = screen.getByRole('button', { name: '复制链接' })
+
+    await act(async () => {
+      fireEvent.click(button)
+      await Promise.resolve()
+    })
+    expect(screen.getByRole('button', { name: /已复制/ })).toBeInTheDocument()
+
+    act(() => vi.advanceTimersByTime(1500))
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /已复制/ }))
+      await Promise.resolve()
+    })
+
+    act(() => vi.advanceTimersByTime(1000))
+    expect(screen.getByRole('button', { name: /已复制/ })).toBeInTheDocument()
+
+    act(() => vi.advanceTimersByTime(1000))
+    expect(screen.getByRole('button', { name: '复制链接' })).toBeInTheDocument()
+  })
+
+  it('clears the pending copied reset timer on unmount', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    vi.useFakeTimers()
+
+    const { unmount } = render(<CopyLinkButton url="https://example.com/bookshelf" />)
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: '复制链接' }))
+      await Promise.resolve()
+    })
+
+    expect(vi.getTimerCount()).toBe(1)
+    unmount()
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })
