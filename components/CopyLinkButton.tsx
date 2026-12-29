@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 interface CopyLinkButtonProps {
   url: string
@@ -9,6 +9,18 @@ interface CopyLinkButtonProps {
 export default function CopyLinkButton({ url }: CopyLinkButtonProps) {
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState(false)
+  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const clearResetTimer = () => {
+    if (resetTimerRef.current !== null) {
+      clearTimeout(resetTimerRef.current)
+      resetTimerRef.current = null
+    }
+  }
+
+  useEffect(() => {
+    return clearResetTimer
+  }, [])
 
   const handleCopy = async () => {
     setCopyError(false)
@@ -18,10 +30,15 @@ export default function CopyLinkButton({ url }: CopyLinkButtonProps) {
         throw new Error('Clipboard API is unavailable')
       }
       await navigator.clipboard.writeText(url)
+      clearResetTimer()
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      resetTimerRef.current = setTimeout(() => {
+        resetTimerRef.current = null
+        setCopied(false)
+      }, 2000)
     } catch (err) {
       console.error('Failed to copy:', err)
+      clearResetTimer()
       setCopied(false)
       setCopyError(true)
     }
