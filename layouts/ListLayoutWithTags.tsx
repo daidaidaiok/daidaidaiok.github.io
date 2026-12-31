@@ -112,7 +112,7 @@ export default function ListLayoutWithTags({
                       {activeTagSlug === slug(t) ? (
                         <span
                           aria-current="page"
-                          className="text-primary-500 inline px-3 py-2 text-sm font-bold uppercase"
+                          className="text-primary-700 dark:text-primary-400 inline px-3 py-2 text-sm font-bold uppercase"
                         >
                           {`${t} (${tagCounts[t]})`}
                         </span>

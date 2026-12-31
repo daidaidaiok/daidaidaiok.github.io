@@ -75,6 +75,7 @@ describe('ListLayoutWithTags', () => {
 
     const activeTag = screen.getByText('react (3)')
     expect(activeTag).toHaveAttribute('aria-current', 'page')
+    expect(activeTag).toHaveClass('text-primary-700', 'dark:text-primary-400')
     expect(activeTag.tagName).toBe('SPAN')
 
     const inactiveTag = screen.getByRole('link', { name: '查看标记为 nextjs 的文章' })
