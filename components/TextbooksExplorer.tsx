@@ -1,5 +1,6 @@
 'use client'
 
+import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react'
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from '@/components/Link'
 import siteMetadata from '@/data/siteMetadata'
@@ -325,163 +326,164 @@ function DownloadModal({
   source,
   onClose,
 }: {
-  book: Textbook
+  book: Textbook | null
   source: TextbookSource
   onClose: () => void
 }) {
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.body.style.overflow = ''
-    }
-  }, [onClose])
-
-  const githubPageUrl = `${source.htmlUrl}/blob/${source.defaultBranch}/${encodePath(book.id)}`
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const githubPageUrl = book
+    ? `${source.htmlUrl}/blob/${source.defaultBranch}/${encodePath(book.id)}`
+    : ''
 
   return (
-    <div
-      className="fixed inset-0 z-60 flex items-center justify-center p-4 sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`《${book.title}》下载信息`}
+    <Dialog
+      open={book !== null}
+      onClose={onClose}
+      initialFocus={closeButtonRef}
+      className="relative z-60"
     >
-      <button
-        type="button"
-        aria-label="关闭下载面板"
-        onClick={onClose}
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-      />
-      <div className="neo-surface relative max-h-[85vh] w-full max-w-lg overflow-y-auto p-6 sm:p-8">
-        <div className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
-            <div className="text-xs font-semibold tracking-[0.2em] text-gray-500 uppercase dark:text-gray-400">
-              {stageLabel(book.stage)} · {SUBJECT_DISPLAY[book.subject] || book.subject}
-            </div>
-            <h2 className="mt-2 text-xl font-extrabold tracking-tight text-gray-900 sm:text-2xl dark:text-gray-100">
-              {book.title}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="neo-inset flex h-9 w-9 shrink-0 items-center justify-center text-gray-600 transition hover:text-gray-950 dark:text-gray-300 dark:hover:text-white"
-            aria-label="关闭"
-          >
-            <svg
-              aria-hidden="true"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
-            >
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        {(book.version || book.publisher || book.grade || book.series) && (
-          <div className="mt-4 flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
-            {book.version ? (
-              <span className="ios-radius bg-neo-item-light dark:bg-neo-item-dark px-3 py-1.5">
-                版本：{book.version}
-              </span>
-            ) : null}
-            {book.publisher ? (
-              <span className="ios-radius bg-neo-item-light dark:bg-neo-item-dark px-3 py-1.5">
-                出版社：{book.publisher}
-              </span>
-            ) : null}
-            {book.grade ? (
-              <span className="ios-radius bg-neo-item-light dark:bg-neo-item-dark px-3 py-1.5">
-                {book.grade}
-              </span>
-            ) : null}
-            {book.series ? (
-              <span className="ios-radius bg-neo-item-light dark:bg-neo-item-dark px-3 py-1.5">
-                {book.series}
-              </span>
-            ) : null}
-          </div>
-        )}
-
-        {book.split ? (
-          <div className="mt-5 rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
-            <p className="font-semibold">
-              <svg
-                aria-hidden="true"
-                className="mr-2 inline-block h-4 w-4"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                viewBox="0 0 24 24"
-              >
-                <path d="M12 3 22 20H2L12 3Z" />
-                <path d="M12 9v5m0 3h.01" />
-              </svg>
-              该教材超过 50MB，已被拆分为 {book.files.length} 个分片。
-            </p>
-            <p className="mt-1">
-              请下载全部文件后，使用仓库提供的合并工具合并为完整
-              PDF（分片放在同一目录，运行工具即可自动合并）。
-            </p>
-            <Link
-              href={source.mergeToolUrl}
-              className="mt-2 inline-block font-semibold text-amber-700 underline-offset-4 hover:underline dark:text-amber-300"
-            >
-              下载合并工具 ↗
-            </Link>
-          </div>
-        ) : null}
-
-        <div className="mt-5 space-y-2">
-          {book.files.map((file, index) => (
-            <div
-              key={file.p}
-              className="bg-neo-item-light dark:bg-neo-item-dark flex items-center justify-between gap-3 rounded-xl px-4 py-3"
-            >
-              <div className="min-w-0">
-                <div className="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">
-                  {fileName(file.p)}
+      <DialogBackdrop className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
+      <div className="fixed inset-0 flex items-center justify-center p-4 sm:p-6">
+        <DialogPanel className="neo-surface relative max-h-[85vh] w-full max-w-lg overflow-y-auto p-6 sm:p-8">
+          {book ? (
+            <>
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold tracking-[0.2em] text-gray-500 uppercase dark:text-gray-400">
+                    {stageLabel(book.stage)} · {SUBJECT_DISPLAY[book.subject] || book.subject}
+                  </div>
+                  <DialogTitle
+                    as="h2"
+                    className="mt-2 text-xl font-extrabold tracking-tight text-gray-900 sm:text-2xl dark:text-gray-100"
+                  >
+                    <span className="sr-only">《</span>
+                    {book.title}
+                    <span className="sr-only">》下载信息</span>
+                  </DialogTitle>
                 </div>
-                <div className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
-                  {formatSize(file.size)}
-                  {book.split ? ` · 第 ${index + 1}/${book.files.length} 个分片` : ''}
-                </div>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  onClick={onClose}
+                  className="neo-inset flex h-9 w-9 shrink-0 items-center justify-center text-gray-600 transition hover:text-gray-950 dark:text-gray-300 dark:hover:text-white"
+                  aria-label="关闭"
+                >
+                  <svg
+                    aria-hidden="true"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M18 6 6 18M6 6l12 12" />
+                  </svg>
+                </button>
               </div>
-              <Link
-                href={fileUrl(source.rawBase, file.p)}
-                className="neo-inset shrink-0 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:text-gray-950 dark:text-gray-200 dark:hover:text-white"
-              >
-                下载
-              </Link>
-            </div>
-          ))}
-        </div>
 
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
-          <span>
-            共 {book.files.length} 个文件 · {formatSize(book.totalSize)}
-          </span>
-          <Link href={githubPageUrl} className="font-semibold underline-offset-4 hover:underline">
-            在 GitHub 上查看 ↗
-          </Link>
-        </div>
+              {(book.version || book.publisher || book.grade || book.series) && (
+                <div className="mt-4 flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
+                  {book.version ? (
+                    <span className="ios-radius bg-neo-item-light dark:bg-neo-item-dark px-3 py-1.5">
+                      版本：{book.version}
+                    </span>
+                  ) : null}
+                  {book.publisher ? (
+                    <span className="ios-radius bg-neo-item-light dark:bg-neo-item-dark px-3 py-1.5">
+                      出版社：{book.publisher}
+                    </span>
+                  ) : null}
+                  {book.grade ? (
+                    <span className="ios-radius bg-neo-item-light dark:bg-neo-item-dark px-3 py-1.5">
+                      {book.grade}
+                    </span>
+                  ) : null}
+                  {book.series ? (
+                    <span className="ios-radius bg-neo-item-light dark:bg-neo-item-dark px-3 py-1.5">
+                      {book.series}
+                    </span>
+                  ) : null}
+                </div>
+              )}
 
-        <p className="mt-4 text-xs leading-5 text-gray-400 dark:text-gray-500">
-          数据来自开源仓库 TapXWorld/ChinaTextbook，仅供学习交流，请下载后 24 小时内删除。
-        </p>
+              {book.split ? (
+                <div className="mt-5 rounded-xl border border-amber-300/60 bg-amber-50 p-4 text-sm leading-6 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                  <p className="font-semibold">
+                    <svg
+                      aria-hidden="true"
+                      className="mr-2 inline-block h-4 w-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M12 3 22 20H2L12 3Z" />
+                      <path d="M12 9v5m0 3h.01" />
+                    </svg>
+                    该教材超过 50MB，已被拆分为 {book.files.length} 个分片。
+                  </p>
+                  <p className="mt-1">
+                    请下载全部文件后，使用仓库提供的合并工具合并为完整
+                    PDF（分片放在同一目录，运行工具即可自动合并）。
+                  </p>
+                  <Link
+                    href={source.mergeToolUrl}
+                    className="mt-2 inline-block font-semibold text-amber-700 underline-offset-4 hover:underline dark:text-amber-300"
+                  >
+                    下载合并工具 ↗
+                  </Link>
+                </div>
+              ) : null}
+
+              <div className="mt-5 space-y-2">
+                {book.files.map((file, index) => (
+                  <div
+                    key={file.p}
+                    className="bg-neo-item-light dark:bg-neo-item-dark flex items-center justify-between gap-3 rounded-xl px-4 py-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-gray-800 dark:text-gray-100">
+                        {fileName(file.p)}
+                      </div>
+                      <div className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                        {formatSize(file.size)}
+                        {book.split ? ` · 第 ${index + 1}/${book.files.length} 个分片` : ''}
+                      </div>
+                    </div>
+                    <Link
+                      href={fileUrl(source.rawBase, file.p)}
+                      className="neo-inset shrink-0 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:text-gray-950 dark:text-gray-200 dark:hover:text-white"
+                    >
+                      下载
+                    </Link>
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-4 text-xs text-gray-500 dark:border-gray-700 dark:text-gray-400">
+                <span>
+                  共 {book.files.length} 个文件 · {formatSize(book.totalSize)}
+                </span>
+                <Link
+                  href={githubPageUrl}
+                  className="font-semibold underline-offset-4 hover:underline"
+                >
+                  在 GitHub 上查看 ↗
+                </Link>
+              </div>
+
+              <p className="mt-4 text-xs leading-5 text-gray-400 dark:text-gray-500">
+                数据来自开源仓库 TapXWorld/ChinaTextbook，仅供学习交流，请下载后 24 小时内删除。
+              </p>
+            </>
+          ) : null}
+        </DialogPanel>
       </div>
-    </div>
+    </Dialog>
   )
 }
 
@@ -871,7 +873,7 @@ export default function TextbooksExplorer({ basePath = '' }: { basePath?: string
       )}
 
       {/* 下载弹窗 */}
-      {selectedBook && data ? (
+      {data ? (
         <DownloadModal
           book={selectedBook}
           source={data.source}

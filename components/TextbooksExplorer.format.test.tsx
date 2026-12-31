@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import TextbooksExplorer from './TextbooksExplorer'
 
@@ -57,9 +57,10 @@ describe('TextbooksExplorer localized size formatting', () => {
     const bigDialog = screen.getByRole('dialog', { name: '《超大教材》下载信息' })
     expect(within(bigDialog).getByText(/1,536\.00 GB · 第 1\/1 个分片/)).toBeInTheDocument()
     fireEvent.click(within(bigDialog).getByRole('button', { name: '关闭' }))
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 
     fireEvent.click(screen.getByRole('button', { name: '查看《轻薄教材》下载信息' }))
-    const smallDialog = screen.getByRole('dialog', { name: '《轻薄教材》下载信息' })
+    const smallDialog = await screen.findByRole('dialog', { name: '《轻薄教材》下载信息' })
     expect(within(smallDialog).getByText('512 KB')).toBeInTheDocument()
   })
 
