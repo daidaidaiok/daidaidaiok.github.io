@@ -78,6 +78,9 @@ export default function ListLayoutWithTags({
   const sortedTags = tagKeys.sort((a, b) => tagCounts[b] - tagCounts[a])
 
   const displayPosts = initialDisplayPosts.length > 0 ? initialDisplayPosts : posts
+  const activeTagSlug = pathname.startsWith('/tags/')
+    ? decodeURI(pathname.slice('/tags/'.length).split('/')[0])
+    : undefined
 
   return (
     <>
@@ -106,7 +109,7 @@ export default function ListLayoutWithTags({
                 {sortedTags.map((t) => {
                   return (
                     <li key={t} className="my-3">
-                      {decodeURI(pathname.split('/tags/')[1]) === slug(t) ? (
+                      {activeTagSlug === slug(t) ? (
                         <span
                           aria-current="page"
                           className="text-primary-500 inline px-3 py-2 text-sm font-bold uppercase"

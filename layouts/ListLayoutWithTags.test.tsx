@@ -68,4 +68,16 @@ describe('ListLayoutWithTags', () => {
     expect(activeTag.tagName).not.toMatch(/^H[1-6]$/)
     expect(screen.queryAllByRole('heading', { level: 3 })).toHaveLength(0)
   })
+
+  it('keeps the active tag highlighted with aria-current on paginated tag pages', () => {
+    mockUsePathname.mockReturnValue('/tags/react/page/2')
+    render(<ListLayoutWithTags posts={posts} title="React" />)
+
+    const activeTag = screen.getByText('react (3)')
+    expect(activeTag).toHaveAttribute('aria-current', 'page')
+    expect(activeTag.tagName).toBe('SPAN')
+
+    const inactiveTag = screen.getByRole('link', { name: '查看标记为 nextjs 的文章' })
+    expect(inactiveTag).not.toHaveAttribute('aria-current')
+  })
 })
