@@ -141,4 +141,59 @@ describe('CopyLinkButton', () => {
     unmount()
     expect(vi.getTimerCount()).toBe(0)
   })
+
+  it('ignores a pending clipboard resolution after unmount without creating a timer', async () => {
+    let resolveWrite!: () => void
+    const writeText = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveWrite = resolve
+        })
+    )
+    clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    vi.useFakeTimers()
+
+    const { unmount } = render(<CopyLinkButton url="https://example.com/bookshelf" />)
+    fireEvent.click(screen.getByRole('button', { name: '复制链接' }))
+    unmount()
+
+    await act(async () => {
+      resolveWrite()
+      await Promise.resolve()
+    })
+
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('ignores a pending clipboard rejection after unmount', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    let rejectWrite!: (err: Error) => void
+    const writeText = vi.fn(
+      () =>
+        new Promise<void>((_, reject) => {
+          rejectWrite = reject
+        })
+    )
+    clipboardDescriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    vi.useFakeTimers()
+
+    const { unmount } = render(<CopyLinkButton url="https://example.com/bookshelf" />)
+    fireEvent.click(screen.getByRole('button', { name: '复制链接' }))
+    unmount()
+
+    await act(async () => {
+      rejectWrite(new Error('Permission denied'))
+      await Promise.resolve()
+    })
+
+    expect(vi.getTimerCount()).toBe(0)
+  })
 })
