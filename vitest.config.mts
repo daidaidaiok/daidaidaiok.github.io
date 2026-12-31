@@ -21,6 +21,7 @@ export default defineConfig({
     alias: {
       '@': rootDir,
       app: `${rootDir}/app`,
+      css: `${rootDir}/css`,
     },
   },
   oxc: {

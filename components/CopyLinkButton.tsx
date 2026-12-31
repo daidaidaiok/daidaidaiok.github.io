@@ -9,6 +9,7 @@ interface CopyLinkButtonProps {
 export default function CopyLinkButton({ url }: CopyLinkButtonProps) {
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState(false)
+  const isMountedRef = useRef(true)
   const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const clearResetTimer = () => {
@@ -19,7 +20,11 @@ export default function CopyLinkButton({ url }: CopyLinkButtonProps) {
   }
 
   useEffect(() => {
-    return clearResetTimer
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+      clearResetTimer()
+    }
   }, [])
 
   const handleCopy = async () => {
@@ -30,6 +35,7 @@ export default function CopyLinkButton({ url }: CopyLinkButtonProps) {
         throw new Error('Clipboard API is unavailable')
       }
       await navigator.clipboard.writeText(url)
+      if (!isMountedRef.current) return
       clearResetTimer()
       setCopied(true)
       resetTimerRef.current = setTimeout(() => {
@@ -38,6 +44,7 @@ export default function CopyLinkButton({ url }: CopyLinkButtonProps) {
       }, 2000)
     } catch (err) {
       console.error('Failed to copy:', err)
+      if (!isMountedRef.current) return
       clearResetTimer()
       setCopied(false)
       setCopyError(true)
